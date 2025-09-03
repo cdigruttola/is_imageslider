@@ -6,10 +6,10 @@ $(document).ready(function () {
         ],
     );
 
-    const imageSliderkGrid = new window.prestashop.component.Grid('is_imageslider');
+    const imageSliderGrid = new window.prestashop.component.Grid('is_imageslider');
 
-    imageSliderkGrid.addExtension(new prestashop.component.GridExtensions.AsyncToggleColumnExtension());
-    imageSliderkGrid.addExtension(new window.prestashop.component.GridExtensions.SortingExtension());
-    imageSliderkGrid.addExtension(new window.prestashop.component.GridExtensions.PositionExtension());
-    imageSliderkGrid.addExtension(new window.prestashop.component.GridExtensions.SubmitRowActionExtension());
+    imageSliderGrid.addExtension(new prestashop.component.GridExtensions.AsyncToggleColumnExtension());
+    imageSliderGrid.addExtension(new window.prestashop.component.GridExtensions.SortingExtension());
+    imageSliderGrid.addExtension(new window.prestashop.component.GridExtensions.PositionExtension());
+    imageSliderGrid.addExtension(new window.prestashop.component.GridExtensions.SubmitRowActionExtension());
 });

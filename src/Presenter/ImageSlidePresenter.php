@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Presenter;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ImageSlidePresenter
 {
     /**

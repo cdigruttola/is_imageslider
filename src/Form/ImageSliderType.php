@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Form;
 
-use Oksydan\IsImageslider\Translations\TranslationDomains;
 use Oksydan\IsImageslider\Type\TranslatableFile;
 use PrestaShopBundle\Form\Admin\Type\FormattedTextareaType;
 use PrestaShopBundle\Form\Admin\Type\ImagePreviewType;
@@ -16,9 +15,13 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class ImageSliderType extends TranslatorAwareType
 {
@@ -65,13 +68,13 @@ class ImageSliderType extends TranslatorAwareType
         $builder
             ->add('image_preview', TranslatableType::class, [
                 'type' => ImagePreviewType::class,
-                'label' => $this->trans('Image preview', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Image preview', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'required' => false,
             ])
             ->add('image', TranslatableFile::class, [
                 'type' => FileType::class,
-                'label' => $this->trans('Image', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Image', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'options' => [
                     'data_class' => null,
@@ -81,13 +84,13 @@ class ImageSliderType extends TranslatorAwareType
             ])
             ->add('image_mobile_preview', TranslatableType::class, [
                 'type' => ImagePreviewType::class,
-                'label' => $this->trans('Image mobile preview', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Image mobile preview', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'required' => false,
             ])
             ->add('image_mobile', TranslatableFile::class, [
                 'type' => FileType::class,
-                'label' => $this->trans('Image mobile', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Image mobile', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'options' => [
                     'data_class' => null,
@@ -97,19 +100,19 @@ class ImageSliderType extends TranslatorAwareType
             ])
             ->add('title', TranslatableType::class, [
                 'type' => TextType::class,
-                'label' => $this->trans('Title', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Title', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'required' => false,
             ])
             ->add('legend', TranslatableType::class, [
                 'type' => TextType::class,
-                'label' => $this->trans('Legend', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Legend', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'required' => false,
             ])
             ->add('url', TranslatableType::class, [
                 'type' => TextType::class,
-                'label' => $this->trans('Link', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Link', 'Modules.Cartrulequantity.Admin'),
                 'locales' => $this->locales,
                 'required' => true,
                 'options' => [
@@ -121,15 +124,15 @@ class ImageSliderType extends TranslatorAwareType
             ->add('description', TranslatableType::class, [
                 'type' => FormattedTextareaType::class,
                 'locales' => $this->locales,
-                'label' => $this->trans('Description', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Description', 'Modules.Cartrulequantity.Admin'),
                 'required' => false,
             ])
             ->add('active', SwitchType::class, [
-                'label' => $this->trans('Active', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Active', 'Modules.Cartrulequantity.Admin'),
                 'required' => true,
             ])
             ->add('display_from', DateTimeType::class, [
-                'label' => $this->trans('Display from', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Display from', 'Modules.Cartrulequantity.Admin'),
                 'required' => true,
                 'widget' => 'single_text',
                 'html5' => true,
@@ -137,7 +140,7 @@ class ImageSliderType extends TranslatorAwareType
                 'with_seconds' => true,
             ])
             ->add('display_to', DateTimeType::class, [
-                'label' => $this->trans('Display to', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Display to', 'Modules.Cartrulequantity.Admin'),
                 'required' => true,
                 'widget' => 'single_text',
                 'html5' => true,
@@ -150,7 +153,7 @@ class ImageSliderType extends TranslatorAwareType
                 'shop_association',
                 ShopChoiceTreeType::class,
                 [
-                    'label' => $this->trans('Shop associations', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                    'label' => $this->trans('Shop associations', 'Modules.Cartrulequantity.Admin'),
                     'constraints' => [
                         new NotBlank([
                             'message' => $this->trans(

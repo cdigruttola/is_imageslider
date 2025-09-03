@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Handler;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class FileEraser
 {
     private $targetDirectory;

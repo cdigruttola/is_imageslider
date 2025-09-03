@@ -9,6 +9,10 @@ use Oksydan\IsImageslider\Configuration\SliderConfiguration;
 use Oksydan\IsImageslider\Presenter\ImageSlidePresenter;
 use Oksydan\IsImageslider\Repository\ImageSliderRepository;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 abstract class AbstractCacheableDisplayHook extends AbstractDisplayHook
 {
     /**

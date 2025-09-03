@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Hook;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class DisplayHome extends AbstractCacheableDisplayHook
 {
     private const TEMPLATE_FILE = 'slider.tpl';

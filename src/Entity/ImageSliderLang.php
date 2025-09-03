@@ -7,6 +7,10 @@ namespace Oksydan\IsImageslider\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use PrestaShopBundle\Entity\Lang;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 /**
  * @ORM\Table()
  *

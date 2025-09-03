@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Installer;
 
+use Oksydan\IsImageslider\Installer\Provider\DatabaseYamlProvider;
 use Symfony\Component\Yaml\Yaml;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class DatabaseYamlParser
 {

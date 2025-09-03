@@ -2,6 +2,10 @@
 
 namespace Oksydan\IsImageslider\Hook;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class WidgetCapability extends AbstractCacheableDisplayHook
 {
     private const TEMPLATE_FILE = 'slider.tpl';

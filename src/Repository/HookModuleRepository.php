@@ -6,6 +6,10 @@ namespace Oksydan\IsImageslider\Repository;
 
 use Doctrine\DBAL\Connection;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 /**
  * Class HookModuleRepository is responsible for retrieving module data from database.
  */

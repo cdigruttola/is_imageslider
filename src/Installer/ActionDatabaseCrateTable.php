@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Installer;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ActionDatabaseCrateTable extends ActionDatabaseAbstract implements ActionDatabaseInterface
 {
     public const defaultEngine = 'InnoDb';

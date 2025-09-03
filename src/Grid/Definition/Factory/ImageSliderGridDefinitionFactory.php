@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Grid\Definition\Factory;
 
-use Oksydan\IsImageslider\Translations\TranslationDomains;
 use PrestaShop\PrestaShop\Core\Grid\Action\Bulk\BulkActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\GridActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\RowActionCollection;
@@ -17,6 +16,10 @@ use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\ToggleColumn;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\AbstractGridDefinitionFactory;
 use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollection;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
 {
@@ -35,7 +38,7 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
      */
     protected function getName()
     {
-        return $this->trans('Image slider', [], TranslationDomains::TRANSLATION_DOMAIN_ADMIN);
+        return $this->trans('Image slider', [], 'Modules.Cartrulequantity.Admin');
     }
 
     /**

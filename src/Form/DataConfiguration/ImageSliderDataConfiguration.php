@@ -8,6 +8,10 @@ use Oksydan\IsImageslider\Configuration\SliderConfiguration;
 use PrestaShop\PrestaShop\Core\Configuration\AbstractMultistoreConfiguration;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 /**
  * Handles configuration data for demo multistore configuration options.
  */

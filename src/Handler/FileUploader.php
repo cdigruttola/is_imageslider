@@ -7,6 +7,10 @@ namespace Oksydan\IsImageslider\Handler;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class FileUploader
 {
     private $targetDirectory;

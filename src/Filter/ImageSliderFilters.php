@@ -6,10 +6,14 @@ namespace Oksydan\IsImageslider\Filter;
 
 use PrestaShop\PrestaShop\Core\Search\Filters;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 /**
  * Class ProductFilter proves default filters for our products grid
  */
-final class ImageSliderFileters extends Filters
+final class ImageSliderFilters extends Filters
 {
     /**
      * {@inheritdoc}

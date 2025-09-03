@@ -6,6 +6,10 @@ namespace Oksydan\IsImageslider\Installer\Provider;
 
 use Oksydan\IsImageslider\Exceptions\DatabaseYamlFileNotExistsException;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class DatabaseYamlProvider
 {
     /**

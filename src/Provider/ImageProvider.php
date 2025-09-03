@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Provider;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ImageProvider implements ImageProviderInterface
 {
     /**

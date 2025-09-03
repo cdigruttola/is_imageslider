@@ -16,6 +16,10 @@ use PrestaShopBundle\Entity\Repository\LangRepository;
 use PrestaShopBundle\Entity\Shop;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ImageSliderFormDataHandler implements FormDataHandlerInterface
 {
     /**

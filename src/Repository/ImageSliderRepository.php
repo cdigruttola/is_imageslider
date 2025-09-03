@@ -7,6 +7,10 @@ namespace Oksydan\IsImageslider\Repository;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ImageSliderRepository extends EntityRepository
 {
     public function getAllIds(): array

@@ -10,6 +10,10 @@ use Oksydan\IsImageslider\Repository\ImageSliderRepository;
 use PrestaShop\PrestaShop\Adapter\Configuration;
 use PrestaShop\PrestaShop\Core\Domain\Shop\ValueObject\ShopConstraint;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class TemplateCache
 {
     protected $module;

@@ -10,6 +10,10 @@ use PrestaShop\PrestaShop\Adapter\Shop\Context;
 use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\DataProvider\FormDataProviderInterface;
 use PrestaShopBundle\Entity\Repository\LangRepository;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 class ImageSliderFormDataProvider implements FormDataProviderInterface
 {
     /**

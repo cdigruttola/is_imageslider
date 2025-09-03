@@ -6,6 +6,10 @@ namespace Oksydan\IsImageslider\Hook;
 
 use Oksydan\IsImageslider\Configuration\SliderConfiguration;
 
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 abstract class AbstractDisplayHook extends AbstractHook
 {
     protected $sliderConfiguration;

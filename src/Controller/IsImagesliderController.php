@@ -7,17 +7,20 @@ namespace Oksydan\IsImageslider\Controller;
 use Oksydan\IsImageslider\Cache\TemplateCache;
 use Oksydan\IsImageslider\Entity\ImageSlider;
 use Oksydan\IsImageslider\Exceptions\DateRangeNotValidException;
-use Oksydan\IsImageslider\Filter\ImageSliderFileters;
+use Oksydan\IsImageslider\Filter\ImageSliderFilters;
 use Oksydan\IsImageslider\Handler\FileEraser;
-use Oksydan\IsImageslider\Translations\TranslationDomains;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionDataException;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionUpdateException;
-use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
+use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Entity\Shop;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class IsImagesliderController extends FrameworkBundleAdminController
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+class IsImagesliderController extends PrestaShopAdminController
 {
     /**
      * @var FileEraser
@@ -41,7 +44,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
         $this->templateCache = $templateCache;
     }
 
-    public function index(ImageSliderFileters $filters): Response
+    public function index(ImageSliderFilters $filters): Response
     {
         $imageSliderGridFactory = $this->get('oksydan.is_imageslider.grid.image_slider_grid_factory');
         $imageSliderGrid = $imageSliderGridFactory->getGrid($filters);
@@ -49,8 +52,8 @@ class IsImagesliderController extends FrameworkBundleAdminController
         $configurationForm = $this->get('oksydan.is_imageslider.image_slider_configuration.form_handler')->getForm();
 
         return $this->render('@Modules/is_imageslider/views/templates/admin/index.html.twig', [
-            'translationDomain' => TranslationDomains::TRANSLATION_DOMAIN_ADMIN,
-            'imageSliderkGrid' => $this->presentGrid($imageSliderGrid),
+            'translationDomain' => 'Modules.Isimageslider.Admin',
+            'imageSliderGrid' => $this->presentGrid($imageSliderGrid),
             'configurationForm' => $configurationForm->createView(),
             'help_link' => false,
         ]);
@@ -70,7 +73,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
             if (null !== $result->getIdentifiableObjectId()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful creation.', 'Admin.Notifications.Success')
+                    $this->trans('Successful creation.', [], 'Admin.Notifications.Success')
                 );
 
                 $this->clearTemplateCache();
@@ -83,7 +86,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
 
         return $this->render('@Modules/is_imageslider/views/templates/admin/form.html.twig', [
             'imageSliderForm' => $form->createView(),
-            'title' => $this->trans('Image slider', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+            'title' => $this->trans('Image slider', [], 'Modules.Cartrulequantity.Admin'),
             'help_link' => false,
         ]);
     }
@@ -102,7 +105,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
             if (null !== $result->getIdentifiableObjectId()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful edition.', 'Admin.Notifications.Success')
+                    $this->trans('Successful edition.', [], 'Admin.Notifications.Success')
                 );
 
                 $this->clearTemplateCache();
@@ -115,7 +118,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
 
         return $this->render('@Modules/is_imageslider/views/templates/admin/form.html.twig', [
             'imageSliderForm' => $form->createView(),
-            'title' => $this->trans('Image slider edition', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+            'title' => $this->trans('Image slider edition', [], 'Modules.Cartrulequantity.Admin'),
             'help_link' => false,
         ]);
     }
@@ -166,7 +169,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
             $entityManager->flush();
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion.', 'Admin.Notifications.Success')
+                $this->trans('Successful deletion.', [], 'Admin.Notifications.Success')
             );
 
             return $this->redirectToRoute('is_imageslider_controller');
@@ -174,7 +177,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
 
         $this->addFlash(
             'error',
-            $this->trans('Cannot find slider %d', TranslationDomains::TRANSLATION_DOMAIN_ADMIN, ['%d' => $slideId])
+            $this->trans('Cannot find slider %d', ['%d' => $slideId], 'Modules.Cartrulequantity.Admin')
         );
 
         return $this->redirectToRoute('is_imageslider_controller');
@@ -201,7 +204,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
             $saveErrors = $this->get('oksydan.is_imageslider.image_slider_configuration.form_handler')->save($data);
 
             if (0 === count($saveErrors)) {
-                $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
                 $this->clearTemplateCache();
 
                 return $redirectResponse;
@@ -214,7 +217,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
             $formErrors[] = $error->getMessage();
         }
 
-        $this->flashErrors($formErrors);
+        $this->addFlashErrors($formErrors);
 
         return $redirectResponse;
     }
@@ -246,7 +249,7 @@ class IsImagesliderController extends FrameworkBundleAdminController
 
             $response = [
                 'status' => true,
-                'message' => $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success'),
+                'message' => $this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success'),
             ];
         } catch (\Exception $e) {
             $response = [
@@ -279,10 +282,10 @@ class IsImagesliderController extends FrameworkBundleAdminController
             $updater->update($positionUpdate);
             $this->clearTemplateCache();
 
-            $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
         } catch (PositionDataException|PositionUpdateException $e) {
             $errors = [$e->toArray()];
-            $this->flashErrors($errors);
+            $this->addFlashErrors($errors);
         }
 
         return $this->redirectToRoute('is_imageslider_controller');
@@ -309,7 +312,8 @@ class IsImagesliderController extends FrameworkBundleAdminController
             DateRangeNotValidException::class => [
                 $this->trans(
                     'The selected date range is not valid. Date to must be greater than date from.',
-                    TranslationDomains::TRANSLATION_DOMAIN_EXCEPTION
+                    [],
+                    'Modules.Isimageslider.Exception'
                 ),
             ],
         ];
