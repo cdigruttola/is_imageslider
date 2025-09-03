@@ -8,12 +8,13 @@ use PrestaShop\PrestaShop\Core\Grid\Action\Bulk\BulkActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\GridActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\RowActionCollection;
 use PrestaShop\PrestaShop\Core\Grid\Action\Row\Type\LinkRowAction;
+use PrestaShop\PrestaShop\Core\Grid\Action\Type\SimpleGridAction;
 use PrestaShop\PrestaShop\Core\Grid\Column\ColumnCollection;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\ActionColumn;
+use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\ImageColumn;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\PositionColumn;
 use PrestaShop\PrestaShop\Core\Grid\Column\Type\Common\ToggleColumn;
-use PrestaShop\PrestaShop\Core\Grid\Column\Type\DataColumn;
 use PrestaShop\PrestaShop\Core\Grid\Definition\Factory\AbstractGridDefinitionFactory;
 use PrestaShop\PrestaShop\Core\Grid\Filter\FilterCollection;
 
@@ -38,7 +39,7 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
      */
     protected function getName()
     {
-        return $this->trans('Image slider', [], 'Modules.Cartrulequantity.Admin');
+        return $this->trans('Image slider', [], 'Modules.Isimageslider.Admin');
     }
 
     /**
@@ -48,13 +49,10 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
     {
         return (new ColumnCollection())
             ->add(
-                (new PositionColumn('position'))
-                    ->setName($this->trans('Position', [], 'Admin.Global'))
+                (new DataColumn('id_slide'))
+                    ->setName($this->trans('ID', [], 'Admin.Global'))
                     ->setOptions([
-                        'id_field' => 'id_slide',
-                        'position_field' => 'position',
-                        'update_route' => 'is_imageslider_controller_update_positions',
-                        'update_method' => 'POST',
+                        'field' => 'id_slide',
                     ])
             )
             ->add(
@@ -72,13 +70,6 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
                     ])
             )
             ->add(
-                (new DataColumn('id_slide'))
-                    ->setName($this->trans('ID', [], 'Admin.Global'))
-                    ->setOptions([
-                        'field' => 'id_slide',
-                    ])
-            )
-            ->add(
                 (new DataColumn('title'))
                     ->setName($this->trans('Title', [], 'Admin.Global'))
                     ->setOptions([
@@ -93,6 +84,16 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
                         'primary_field' => 'id_slide',
                         'route' => 'is_imageslider_controller_toggle_status',
                         'route_param_name' => 'slideId',
+                    ])
+            )
+            ->add(
+                (new PositionColumn('position'))
+                    ->setName($this->trans('Position', [], 'Admin.Global'))
+                    ->setOptions([
+                        'id_field' => 'id_slide',
+                        'position_field' => 'position',
+                        'update_route' => 'is_imageslider_controller_update_positions',
+                        'update_method' => 'POST',
                     ])
             )
             ->add(
@@ -140,7 +141,23 @@ class ImageSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
      */
     protected function getGridActions()
     {
-        return new GridActionCollection();
+        return (new GridActionCollection())
+            ->add(
+                (new SimpleGridAction('common_refresh_list'))
+                    ->setName($this->trans('Refresh list', [], 'Admin.Advparameters.Feature'))
+                    ->setIcon('refresh')
+            )
+            ->add(
+                (new SimpleGridAction('common_show_query'))
+                    ->setName($this->trans('Show SQL query', [], 'Admin.Actions'))
+                    ->setIcon('code')
+            )
+            ->add(
+                (new SimpleGridAction('common_export_sql_manager'))
+                    ->setName($this->trans('Export to SQL Manager', [], 'Admin.Actions'))
+                    ->setIcon('storage')
+            );
+
     }
 
     /**

@@ -1,7 +1,7 @@
 {% set layoutHeaderToolbarBtn = {
   'add' : {
     'href': path('is_imageslider_controller_create'),
-    'desc': 'Add new slider'|trans({}, translationDomain),
+    'desc': 'Add new slider'|trans({}, 'Modules.Isimageslider.Admin'),
     'icon': 'add_circle_outline'
   },
 } %}
@@ -17,7 +17,7 @@
     <div class="col-xl-12">
       <div class="card">
         <h3 class="card-header">
-          <i class="material-icons">settings</i> {{ 'Image slider configuration'|trans({}, translationDomain) }}
+          <i class="material-icons">settings</i> {{ 'Image slider configuration'|trans({}, 'Modules.Isimageslider.Admin') }}
         </h3>
         <div class="card-block">
             <div class="card-body">
@@ -35,7 +35,9 @@
       </div>
     </div>
   </div>
-  {% include '@PrestaShop/Admin/Common/Grid/grid_panel.html.twig' with {'grid': imageSliderGrid} %}
+    {{ form_end(configurationForm) }}
+
+    {{ include('@PrestaShop/Admin/Common/Grid/grid_panel.html.twig', {grid: imageSliderGrid}) }}
 {% endblock %}
 
 {% block javascripts %}

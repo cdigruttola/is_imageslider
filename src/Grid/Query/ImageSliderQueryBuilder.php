@@ -45,7 +45,7 @@ final class ImageSliderQueryBuilder extends AbstractDoctrineQueryBuilder
      */
     public function getSearchQueryBuilder(SearchCriteriaInterface $searchCriteria): QueryBuilder
     {
-        $qb = $this->getBaseQuery($searchCriteria->getFilters());
+        $qb = $this->getBaseQuery();
         $qb->select('islide.id_slide, islidel.title, islidel.description, islidel.image, islide.active, islide.position')
             ->join('islide', $this->dbPrefix . 'image_slider_lang', 'islidel', 'islidel.id_slide = islide.id_slide')
             ->where('islidel.id_lang = :langId')
@@ -60,11 +60,11 @@ final class ImageSliderQueryBuilder extends AbstractDoctrineQueryBuilder
         $qb->orderBy(
             $searchCriteria->getOrderBy(),
             $searchCriteria->getOrderWay()
-        )
-            ->setFirstResult($searchCriteria->getOffset())
-            ->setMaxResults($searchCriteria->getLimit());
-
-        $qb->orderBy('position');
+        );
+        if ($searchCriteria->getOffset()) {
+            $qb->setFirstResult($searchCriteria->getOffset());
+        }
+        $qb->setMaxResults($searchCriteria->getLimit());
 
         return $qb;
     }

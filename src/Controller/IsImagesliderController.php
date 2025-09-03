@@ -4,15 +4,27 @@ declare(strict_types=1);
 
 namespace Oksydan\IsImageslider\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Oksydan\IsImageslider\Cache\TemplateCache;
 use Oksydan\IsImageslider\Entity\ImageSlider;
 use Oksydan\IsImageslider\Exceptions\DateRangeNotValidException;
 use Oksydan\IsImageslider\Filter\ImageSliderFilters;
 use Oksydan\IsImageslider\Handler\FileEraser;
+use PrestaShop\PrestaShop\Adapter\LegacyContext;
+use PrestaShop\PrestaShop\Core\CommandBus\CommandBusInterface;
+use PrestaShop\PrestaShop\Core\Context\ShopContext;
+use PrestaShop\PrestaShop\Core\Form\Handler;
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilderInterface;
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler;
+use PrestaShop\PrestaShop\Core\Grid\GridFactory;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionDataException;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionUpdateException;
+use PrestaShop\PrestaShop\Core\Grid\Position\GridPositionUpdater;
+use PrestaShop\PrestaShop\Core\Grid\Position\PositionDefinition;
+use PrestaShop\PrestaShop\Core\Grid\Position\PositionUpdateFactory;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Entity\Shop;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -44,28 +56,33 @@ class IsImagesliderController extends PrestaShopAdminController
         $this->templateCache = $templateCache;
     }
 
-    public function index(ImageSliderFilters $filters): Response
-    {
-        $imageSliderGridFactory = $this->get('oksydan.is_imageslider.grid.image_slider_grid_factory');
+    public function index(
+        ImageSliderFilters $filters,
+        #[Autowire(service: 'oksydan.is_imageslider.grid.image_slider_grid_factory')]
+        GridFactory $imageSliderGridFactory,
+        #[Autowire(service: 'oksydan.is_imageslider.image_slider_configuration.form_handler')]
+        Handler $formHandler,
+    ): Response {
         $imageSliderGrid = $imageSliderGridFactory->getGrid($filters);
 
-        $configurationForm = $this->get('oksydan.is_imageslider.image_slider_configuration.form_handler')->getForm();
+        $configurationForm = $formHandler->getForm();
 
         return $this->render('@Modules/is_imageslider/views/templates/admin/index.html.twig', [
-            'translationDomain' => 'Modules.Isimageslider.Admin',
             'imageSliderGrid' => $this->presentGrid($imageSliderGrid),
             'configurationForm' => $configurationForm->createView(),
             'help_link' => false,
         ]);
     }
 
-    public function create(Request $request): Response
-    {
-        $formDataHandler = $this->get('oksydan.is_imageslider.form.identifiable_object.builder.image_slider_form_builder');
-        $form = $formDataHandler->getForm();
+    public function create(
+        Request              $request,
+        #[Autowire(service: 'oksydan.is_imageslider.form.identifiable_object.builder.image_slider_form_builder')]
+        FormBuilderInterface $formBuilder,
+        #[Autowire(service: 'oksydan.is_imageslider.form.identifiable_object.handler.image_slider_form_handler')]
+        FormHandler          $formHandler,
+    ): Response {
+        $form = $formBuilder->getForm();
         $form->handleRequest($request);
-
-        $formHandler = $this->get('oksydan.is_imageslider.form.identifiable_object.handler.image_slider_form_handler');
 
         try {
             $result = $formHandler->handle($form);
@@ -91,13 +108,16 @@ class IsImagesliderController extends PrestaShopAdminController
         ]);
     }
 
-    public function edit(Request $request, int $slideId): Response
-    {
-        $formBuilder = $this->get('oksydan.is_imageslider.form.identifiable_object.builder.image_slider_form_builder');
-        $form = $formBuilder->getFormFor((int) $slideId);
+    public function edit(
+        Request $request,
+        int $slideId,
+        #[Autowire(service: 'oksydan.is_imageslider.form.identifiable_object.builder.image_slider_form_builder')]
+        FormBuilderInterface $formBuilder,
+        #[Autowire(service: 'oksydan.is_imageslider.form.identifiable_object.handler.image_slider_form_handler')]
+        FormHandler          $formHandler,
+    ): Response {
+        $form = $formBuilder->getFormFor($slideId);
         $form->handleRequest($request);
-
-        $formHandler = $this->get('oksydan.is_imageslider.form.identifiable_object.handler.image_slider_form_handler');
 
         try {
             $result = $formHandler->handleFor($slideId, $form);
@@ -125,13 +145,14 @@ class IsImagesliderController extends PrestaShopAdminController
 
     public function delete(Request $request, int $slideId): Response
     {
-        $imageSlide = $this->getDoctrine()
+        $entityManager = $this->container->get(EntityManagerInterface::class);
+        $imageSlide = $entityManager
             ->getRepository(ImageSlider::class)
             ->find($slideId);
 
         if (!empty($imageSlide)) {
-            $multistoreContext = $this->get('prestashop.adapter.shop.context');
-            $entityManager = $this->get('doctrine.orm.entity_manager');
+            /** @var ShopContext $multistoreContext */
+            $multistoreContext = $this->container->get(ShopContext::class);
 
             if ($multistoreContext->isAllShopContext()) {
                 $imageSlide->clearShops();
@@ -151,9 +172,9 @@ class IsImagesliderController extends PrestaShopAdminController
 
                 $entityManager->remove($imageSlide);
             } else {
-                $shopList = $this->getDoctrine()
+                $shopList = $entityManager
                     ->getRepository(Shop::class)
-                    ->findBy(['id' => $multistoreContext->getContextListShopID()]);
+                    ->findBy(['id' => \Shop::getContextListShopID()]);
 
                 foreach ($shopList as $shop) {
                     $imageSlide->removeShop($shop);
@@ -188,11 +209,14 @@ class IsImagesliderController extends PrestaShopAdminController
      *
      * @return Response
      */
-    public function saveConfiguration(Request $request): Response
-    {
+    public function saveConfiguration(
+        Request $request,
+        #[Autowire(service: 'oksydan.is_imageslider.image_slider_configuration.form_handler')]
+        Handler $formHandler,
+    ): Response {
         $redirectResponse = $this->redirectToRoute('is_imageslider_controller');
 
-        $form = $this->get('oksydan.is_imageslider.image_slider_configuration.form_handler')->getForm();
+        $form = $formHandler->getForm();
         $form->handleRequest($request);
 
         if (!$form->isSubmitted()) {
@@ -201,7 +225,7 @@ class IsImagesliderController extends PrestaShopAdminController
 
         if ($form->isValid()) {
             $data = $form->getData();
-            $saveErrors = $this->get('oksydan.is_imageslider.image_slider_configuration.form_handler')->save($data);
+            $saveErrors = $formHandler->save($data);
 
             if (0 === count($saveErrors)) {
                 $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
@@ -230,7 +254,7 @@ class IsImagesliderController extends PrestaShopAdminController
      */
     public function toggleStatus(Request $request, int $slideId): Response
     {
-        $entityManager = $this->get('doctrine.orm.entity_manager');
+        $entityManager = $this->container->get(EntityManagerInterface::class);
         $imageSlide = $entityManager
             ->getRepository(ImageSlider::class)
             ->findOneBy(['id' => $slideId]);
@@ -265,20 +289,20 @@ class IsImagesliderController extends PrestaShopAdminController
         return $this->json($response);
     }
 
-    public function updatePositionAction(Request $request): Response
-    {
+    public function updatePositionAction(
+        Request $request,
+        #[Autowire(service: 'oksydan.is_imageslider.grid.position_definition')]
+        PositionDefinition $positionDefinition,
+    ): Response {
         try {
             $positionsData = [
                 'positions' => $request->request->get('positions'),
             ];
 
-            $positionDefinition = $this->get('oksydan.is_imageslider.grid.position_definition');
-
-            $positionUpdateFactory = $this->get('prestashop.core.grid.position.position_update_factory');
+            $positionUpdateFactory = $this->container->get(PositionUpdateFactory::class);
             $positionUpdate = $positionUpdateFactory->buildPositionUpdate($positionsData, $positionDefinition);
 
-            $updater = $this->get('prestashop.core.grid.position.doctrine_grid_position_updater');
-
+            $updater = $this->container->get(GridPositionUpdater::class);
             $updater->update($positionUpdate);
             $this->clearTemplateCache();
 
@@ -317,5 +341,14 @@ class IsImagesliderController extends PrestaShopAdminController
                 ),
             ],
         ];
+    }
+
+    public static function getSubscribedServices(): array
+    {
+        return parent::getSubscribedServices() + [
+                EntityManagerInterface::class => EntityManagerInterface::class,
+                PositionUpdateFactory::class => PositionUpdateFactory::class,
+                GridPositionUpdater::class => GridPositionUpdater::class,
+            ];
     }
 }
